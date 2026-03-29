@@ -1,0 +1,66 @@
+:root {
+  --brand-primary: #0d6efd;
+  --brand-secondary: #1e4b9a;
+  --surface: #ffffff;
+  --bg-soft: #f4f8ff;
+}
+
+body {
+  background: radial-gradient(
+    circle at top right,
+    #eaf2ff 0%,
+    #f7fbff 35%,
+    #fdfefe 100%
+  );
+  min-height: 100vh;
+}
+
+.hero-box {
+  background: linear-gradient(135deg, #0d6efd, #1e4b9a);
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(13, 110, 253, 0.2);
+}
+
+.feature-card {
+  display: block;
+  background: var(--surface);
+  border: 1px solid #e8eefc;
+  border-radius: 16px;
+  padding: 20px;
+  color: #1f2b4d;
+  height: 100%;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(30, 75, 154, 0.13);
+}
+
+.feature-card h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid #e8eefc;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(30, 75, 154, 0.08);
+}
+
+.panel-header {
+  border-bottom: 1px solid #eef3ff;
+  padding: 18px 20px;
+}
+
+.panel-body {
+  padding: 20px;
+}
+
+.table thead th {
+  background: var(--bg-soft);
+  color: #1f2b4d;
+}
