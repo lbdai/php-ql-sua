@@ -15,6 +15,12 @@ body {
   min-height: 100vh;
 }
 
+.navbar-toggler-text {
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
 .hero-box {
   background: linear-gradient(135deg, #0d6efd, #1e4b9a);
   color: #fff;
@@ -63,4 +69,117 @@ body {
 .table thead th {
   background: var(--bg-soft);
   color: #1f2b4d;
+}
+
+.milk-mobile-list {
+  display: grid;
+  gap: 12px;
+}
+
+.milk-mobile-item {
+  background: #fff;
+  border: 1px solid #e8eefc;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 4px 14px rgba(30, 75, 154, 0.08);
+}
+
+.milk-mobile-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.milk-mobile-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1f2b4d;
+}
+
+.milk-mobile-meta {
+  display: grid;
+  gap: 4px;
+  color: #3a4e7a;
+  font-size: 0.92rem;
+}
+
+.milk-mobile-meta span {
+  color: #5d74a9;
+  font-weight: 600;
+}
+
+.milk-mobile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.milk-mobile-actions .btn {
+  flex: 1 1 calc(33.333% - 6px);
+  min-width: 90px;
+}
+
+@media (max-width: 991.98px) {
+  .milk-form-panel {
+    display: none;
+  }
+
+  .milk-form-panel.is-open {
+    display: block;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .milk-filter-form {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .milk-filter-form .btn {
+    width: 100%;
+  }
+
+  .milk-table thead {
+    display: none;
+  }
+
+  .milk-table,
+  .milk-table tbody,
+  .milk-table tr,
+  .milk-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .milk-table tr {
+    border: 1px solid #e8eefc;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(30, 75, 154, 0.08);
+  }
+
+  .milk-table td {
+    border: 0;
+    padding: 6px 0;
+  }
+
+  .milk-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #5970a8;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 2px;
+  }
+
+  .milk-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
 }

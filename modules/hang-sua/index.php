@@ -170,11 +170,24 @@ require_once __DIR__ . '/../../includes/header.php';
     <div class="alert alert-<?= e($messages[$status][0]) ?>"><?= e($messages[$status][1]) ?></div>
 <?php endif; ?>
 
+<?php $isFormOpen = $editing !== null; ?>
+<div class="d-lg-none mb-3">
+    <button
+        type="button"
+        id="mobileOpenBrandForm"
+        class="btn btn-primary w-100"
+        <?= $isFormOpen ? 'style="display:none;"' : '' ?>
+    >
+        Thêm mới
+    </button>
+</div>
+
 <div class="row g-4">
-    <div class="col-lg-4">
+    <div class="col-lg-4 milk-form-panel <?= $isFormOpen ? 'is-open' : '' ?>" id="brandFormPanel">
         <div class="panel">
-            <div class="panel-header">
+            <div class="panel-header d-flex justify-content-between align-items-center gap-2">
                 <h2 class="h5 mb-0"><?= $editing ? 'Cập nhật' : 'Thêm mới' ?></h2>
+                <button type="button" class="btn btn-sm btn-outline-secondary d-lg-none" id="mobileCloseBrandForm">Đóng</button>
             </div>
             <div class="panel-body">
                 <form method="post">
@@ -227,7 +240,33 @@ require_once __DIR__ . '/../../includes/header.php';
                 </form>
             </div>
             <div class="panel-body">
-                <div class="table-responsive">
+                <div class="d-md-none">
+                    <?php if (!$items): ?>
+                        <div class="text-center text-muted py-3">Chưa có dữ liệu.</div>
+                    <?php else: ?>
+                        <div class="milk-mobile-list">
+                            <?php foreach ($items as $item): ?>
+                                <article class="milk-mobile-item">
+                                    <div class="milk-mobile-head">
+                                        <h3 class="milk-mobile-title mb-1"><?= e($item['ten_hang']) ?></h3>
+                                        <span class="badge text-bg-light border"><?= e($item['ma_hs'] ?? '') ?></span>
+                                    </div>
+                                    <div class="milk-mobile-meta">
+                                        <div><span>Điện thoại:</span> <?= e($item['dien_thoai'] ?? '') ?></div>
+                                        <div><span>Email:</span> <?= e($item['email'] ?? '') ?></div>
+                                        <div><span>Địa chỉ:</span> <?= e($item['dia_chi'] ?? '') ?></div>
+                                    </div>
+                                    <div class="milk-mobile-actions mt-3">
+                                        <a class="btn btn-sm btn-warning" href="?<?= e(http_build_query(['edit' => $item['id'], 'page' => $paginator->page, 'q' => $q])) ?>">Sửa</a>
+                                        <a class="btn btn-sm btn-danger" href="?<?= e(http_build_query(['delete' => $item['id'], 'page' => $paginator->page, 'q' => $q])) ?>" onclick="return confirm('Bạn chắc chắn muốn xóa?');">Xóa</a>
+                                    </div>
+                                </article>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
+                <div class="table-responsive d-none d-md-block">
                     <table class="table table-hover align-middle">
                         <thead>
                             <tr>
@@ -269,4 +308,37 @@ require_once __DIR__ . '/../../includes/header.php';
         </div>
     </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var panel = document.getElementById('brandFormPanel');
+    var openButton = document.getElementById('mobileOpenBrandForm');
+    var closeButton = document.getElementById('mobileCloseBrandForm');
+
+    if (!panel || !openButton || !closeButton) {
+        return;
+    }
+
+    function syncMobileToggleState() {
+        if (panel.classList.contains('is-open')) {
+            openButton.style.display = 'none';
+            return;
+        }
+
+        openButton.style.display = '';
+    }
+
+    syncMobileToggleState();
+
+    openButton.addEventListener('click', function () {
+        panel.classList.add('is-open');
+        syncMobileToggleState();
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    closeButton.addEventListener('click', function () {
+        panel.classList.remove('is-open');
+        syncMobileToggleState();
+    });
+});
+</script>
 <?php require_once __DIR__ . '/../../includes/footer.php'; ?>

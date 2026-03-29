@@ -1,5 +1,4 @@
-<?php
-declare(strict_types=1);
+﻿<?php
 
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/pagination.php';
@@ -245,11 +244,25 @@ require_once __DIR__ . '/../../includes/header.php';
     <div class="alert alert-warning">Bạn cần tạo ít nhất một hãng sữa trước khi thêm sản phẩm sữa.</div>
 <?php endif; ?>
 
+<?php $isFormOpen = $editing !== null; ?>
+<div class="d-lg-none mb-3">
+    <button
+        type="button"
+        id="mobileOpenMilkForm"
+        class="btn btn-primary w-100"
+        <?= $isFormOpen ? 'style="display:none;"' : '' ?>
+        <?= !$brands ? 'disabled' : '' ?>
+    >
+        Thêm mới
+    </button>
+</div>
+
 <div class="row g-4">
-    <div class="col-lg-4">
+    <div class="col-lg-4 milk-form-panel <?= $isFormOpen ? 'is-open' : '' ?>" id="milkFormPanel">
         <div class="panel">
-            <div class="panel-header">
+            <div class="panel-header d-flex justify-content-between align-items-center gap-2">
                 <h2 class="h5 mb-0"><?= $editing ? 'Cập nhật sữa' : 'Thêm sữa mới' ?></h2>
+                <button type="button" class="btn btn-sm btn-outline-secondary d-lg-none" id="mobileCloseMilkForm">Đóng</button>
             </div>
             <div class="panel-body">
                 <form method="post" enctype="multipart/form-data">
@@ -330,14 +343,43 @@ require_once __DIR__ . '/../../includes/header.php';
         <div class="panel">
             <div class="panel-header d-flex flex-column flex-md-row justify-content-between gap-2 align-items-md-center">
                 <h2 class="h5 mb-0">Danh sách sữa</h2>
-                <form method="get" class="d-flex gap-2">
+                <form method="get" class="d-flex gap-2 milk-filter-form">
                     <input type="text" name="q" class="form-control" placeholder="Tìm tên sữa, hãng, loại" value="<?= e($q) ?>">
                     <button type="submit" class="btn btn-outline-primary">Tìm</button>
                 </form>
             </div>
             <div class="panel-body">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle">
+                <div class="d-md-none">
+                    <?php if (!$items): ?>
+                        <div class="text-center text-muted py-3">Chưa có dữ liệu.</div>
+                    <?php else: ?>
+                        <div class="milk-mobile-list">
+                            <?php foreach ($items as $item): ?>
+                                <article class="milk-mobile-item">
+                                    <div class="milk-mobile-head">
+                                        <h3 class="milk-mobile-title mb-1"><?= e($item['ten_sua']) ?></h3>
+                                        <span class="badge text-bg-light border">ID: <?= e($item['id']) ?></span>
+                                    </div>
+                                    <div class="milk-mobile-meta">
+                                        <div><span>Hãng:</span> <?= e($item['ten_hang']) ?></div>
+                                        <div><span>Loại:</span> <?= e($item['loai_sua'] ?? '') ?></div>
+                                        <div><span>Trọng lượng:</span> <?= e($item['trong_luong_gram'] ?? '') ?> gram</div>
+                                        <div><span>Giá:</span> <?= number_format((float) $item['don_gia'], 0, ',', '.') ?> VND</div>
+                                        <div><span>Hạn sử dụng:</span> <?= e($item['han_su_dung'] ?? '') ?></div>
+                                    </div>
+                                    <div class="milk-mobile-actions mt-3">
+                                        <a class="btn btn-sm btn-info" href="view.php?id=<?= e($item['id']) ?>">Chi tiết</a>
+                                        <a class="btn btn-sm btn-warning" href="?<?= e(http_build_query(['edit' => $item['id'], 'page' => $paginator->page, 'q' => $q])) ?>">Sửa</a>
+                                        <a class="btn btn-sm btn-danger" href="?<?= e(http_build_query(['delete' => $item['id'], 'page' => $paginator->page, 'q' => $q])) ?>" onclick="return confirm('Bạn chắc chắn muốn xóa?');">Xóa</a>
+                                    </div>
+                                </article>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
+                <div class="table-responsive d-none d-md-block">
+                    <table class="table table-hover align-middle milk-table">
                         <thead>
                             <tr>
                                 <th>ID</th>
@@ -355,15 +397,15 @@ require_once __DIR__ . '/../../includes/header.php';
                         <?php else: ?>
                             <?php foreach ($items as $item): ?>
                                 <tr>
-                                    <td><?= e($item['id']) ?></td>
-                                    <td>
+                                    <td data-label="ID"><?= e($item['id']) ?></td>
+                                    <td data-label="Sản phẩm">
                                         <strong><?= e($item['ten_sua']) ?></strong>
                                         <div class="small text-muted">Hãng: <?= e($item['ten_hang']) ?> | Loại: <?= e($item['loai_sua'] ?? '') ?></div>
                                         <div class="small text-muted">Trọng lượng: <?= e($item['trong_luong_gram'] ?? '') ?> gram</div>
                                     </td>
-                                    <td><?= number_format((float) $item['don_gia'], 0, ',', '.') ?> VND</td>
-                                    <td><?= e($item['han_su_dung'] ?? '') ?></td>
-                                    <td class="text-nowrap">
+                                    <td data-label="Giá"><?= number_format((float) $item['don_gia'], 0, ',', '.') ?> VND</td>
+                                    <td data-label="Hạn sử dụng"><?= e($item['han_su_dung'] ?? '') ?></td>
+                                    <td data-label="Hành động" class="text-nowrap milk-actions">
                                         <a class="btn btn-sm btn-info" href="view.php?id=<?= e($item['id']) ?>">Chi tiết</a>
                                         <a class="btn btn-sm btn-warning" href="?<?= e(http_build_query(['edit' => $item['id'], 'page' => $paginator->page, 'q' => $q])) ?>">Sửa</a>
                                         <a class="btn btn-sm btn-danger" href="?<?= e(http_build_query(['delete' => $item['id'], 'page' => $paginator->page, 'q' => $q])) ?>" onclick="return confirm('Bạn chắc chắn muốn xóa?');">Xóa</a>
@@ -380,6 +422,40 @@ require_once __DIR__ . '/../../includes/header.php';
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var panel = document.getElementById('milkFormPanel');
+    var openButton = document.getElementById('mobileOpenMilkForm');
+    var closeButton = document.getElementById('mobileCloseMilkForm');
+
+    if (!panel || !openButton || !closeButton) {
+        return;
+    }
+
+    function syncMobileToggleState() {
+        if (panel.classList.contains('is-open')) {
+            openButton.style.display = 'none';
+            return;
+        }
+
+        openButton.style.display = '';
+    }
+
+    syncMobileToggleState();
+
+    openButton.addEventListener('click', function () {
+        panel.classList.add('is-open');
+        syncMobileToggleState();
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    closeButton.addEventListener('click', function () {
+        panel.classList.remove('is-open');
+        syncMobileToggleState();
+    });
+});
+</script>
 <?php require_once __DIR__ . '/../../includes/footer.php'; ?>
 
 
